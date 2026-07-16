@@ -1,0 +1,21 @@
+# 敏感信息 - 绝对不能推送
+*.log
+*.env
+.env*
+.omc/
+__pycache__/
+*.pyc
+
+# 系统文件
+.DS_Store
+*.swp
+*.swo
+*~
+
+# 备份文件
+*.backup*
+*.bak
+
+# 临时文件
+/tmp/
+*.tmp

@@ -127,10 +127,12 @@ MODEL_MAP = {
 
 # ─── reasoning effort 映射 ─────────────────────────────────
 EFFORT_MAP = {
-    "low": "high",
-    "medium": "high",
-    "high": "high",
-    "xhigh": "max",
+    "minimal": None,     # 极低 → 禁用 thinking(最快响应)
+    "low": None,         # 轻度 → 禁用 thinking
+    "medium": "high",    # 中   → DeepSeek high(标准推理)
+    "high": "high",      # 高   → DeepSeek high
+    "xhigh": "max",      # 极高 → DeepSeek max(深度推理)
+    "max": "max",        # 最高 → DeepSeek max
 }
 
 # ─── 视觉模型触发策略 ─────────────────────────────────
@@ -283,6 +285,11 @@ def convert_reasoning(reasoning: Optional[dict]) -> Optional[dict]:
     代理已实现 reasoning_content 自动捕获/缓存/回填,满足思考模式的多轮
     约束,因此默认开启。前端可通过 model_reasoning_effort 控制,或代理侧
     设 ENABLE_THINKING=0 强制禁用(环境变量优先级最高)。
+
+    前端 reasoning_effort 映射:
+    - minimal/low(极低/轻度) → 禁用 thinking,最快响应
+    - medium/high(中/高) → thinking high,标准推理
+    - xhigh/max(极高/最高) → thinking max,深度推理
     """
     if not ENABLE_THINKING:
         return {"type": "disabled"}
@@ -291,9 +298,15 @@ def convert_reasoning(reasoning: Optional[dict]) -> Optional[dict]:
     effort = reasoning.get("effort", "medium")
     if effort in ("none", "minimal"):
         return {"type": "disabled"}
+
+    # EFFORT_MAP 可能返回 None(表示该档位禁用 thinking)
+    ds_effort = EFFORT_MAP.get(effort, "high")
+    if ds_effort is None:
+        return {"type": "disabled"}
+
     return {
         "type": "enabled",
-        "reasoning_effort": EFFORT_MAP.get(effort, "high"),
+        "reasoning_effort": ds_effort,
     }
 
 
